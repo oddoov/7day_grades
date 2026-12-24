@@ -1,0 +1,143 @@
+<view class="page">
+  <view class="glass card">
+    <view class="title">小组分析</view>
+    <view class="muted">支持按班级和考试切换，按姓名搜索成员；不同班级的小组名单独立保存。</view>
+    <view class="tags">
+      <view class="pill">{{className || '未选择班级'}}</view>
+      <view class="pill" wx:if="{{classCode}}">{{classCode}}</view>
+      <view class="pill" wx:if="{{selectedExam}}">{{selectedExam}}</view>
+    </view>
+    <view class="group-status {{messageTone}}" wx:if="{{messageText}}">{{messageText}}</view>
+  </view>
+
+  <view class="glass card" wx:if="{{!canManage}}">
+    <view class="muted">当前角色没有小组管理权限，请使用老师、主任或管理员账号登录。</view>
+  </view>
+
+  <block wx:if="{{canManage}}">
+    <view class="glass card" wx:if="{{loading}}">
+      <view class="muted">小组分析数据加载中...</view>
+    </view>
+
+    <block wx:if="{{!loading}}">
+      <view class="glass card">
+        <view class="label">按班级选择</view>
+        <picker
+          mode="selector"
+          range="{{classOptionLabels}}"
+          value="{{classIndex}}"
+          bindchange="onClassChange"
+          wx:if="{{canSwitchClass}}"
+        >
+          <view class="picker-field">{{classLabelText || '请选择班级'}}</view>
+        </picker>
+        <view class="picker-field" wx:else>{{classLabelText || '当前老师班级'}}</view>
+        <view class="label section-gap">按考试筛选</view>
+        <picker mode="selector" range="{{examOptions}}" value="{{examIndex}}" bindchange="onExamChange">
+          <view class="picker-field">{{selectedExam || '暂无考试数据'}}</view>
+        </picker>
+        <view class="label section-gap">小组结果排序</view>
+        <picker mode="selector" range="{{sortOptions}}" value="{{sortIndex}}" bindchange="onSortChange">
+          <view class="picker-field">{{sortLabelText}}</view>
+        </picker>
+        <view class="muted sorter-tip">当前按 {{sortLabelText}} 从高到低排序，小组名次会同步重算。</view>
+      </view>
+
+      <view class="glass card">
+        <view class="toolbar-row">
+          <button class="button ghost slim" disabled="{{savingGroup || deletingGroup || importingStudents}}" bindtap="createGroup">新增小组</button>
+          <button
+            class="button ghost slim"
+            loading="{{deletingGroup}}"
+            disabled="{{savingGroup || deletingGroup || importingStudents || !selectedGroupName}}"
+            bindtap="deleteGroup"
+          >
+            {{deletingGroup ? '删除中' : '删除当前小组'}}
+          </button>
+          <button
+            class="button slim"
+            loading="{{savingGroup}}"
+            disabled="{{savingGroup || deletingGroup || importingStudents || !selectedExam}}"
+            bindtap="saveGroup"
+          >
+            {{savingGroup ? '保存中' : '保存小组'}}
+          </button>
+        </view>
+
+        <view class="label">当前小组</view>
+        <picker mode="selector" range="{{groups}}" range-key="groupName" value="{{groupIndex}}" bindchange="onGroupChange">
+          <view class="picker-field">{{selectedGroupName || '先新增一个小组'}}</view>
+        </picker>
+
+        <view class="label section-gap">编辑名称</view>
+        <input class="input" value="{{editingGroupName}}" placeholder="例如：远航组" placeholder-class="input-placeholder" bindinput="onGroupNameInput" />
+
+        <view class="label">搜索成员</view>
+        <input class="input" value="{{memberQuery}}" placeholder="输入姓名关键字，例如：示、示例乙" placeholder-class="input-placeholder" bindinput="onMemberQueryInput" />
+        <view class="member-summary">
+          已选 {{selectedMembers.length}} 人
+          <text wx:if="{{selectedMembers.length}}">：{{selectedMembersText}}</text>
+        </view>
+
+        <scroll-view class="member-scroll" scroll-y="true">
+          <view class="member-grid">
+            <view
+              wx:for="{{filteredStudents}}"
+              wx:key="id"
+              class="member-chip {{selectedMemberMap[item.id] ? 'active' : ''}}"
+              data-id="{{item.id}}"
+              data-name="{{item.studentName}}"
+              bindtap="toggleMember"
+            >
+              {{item.studentName}}
+            </view>
+            <view class="muted" wx:if="{{!filteredStudents.length}}">没有匹配的姓名。</view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view class="glass card">
+        <view class="label">班级名单一次导入</view>
+        <textarea
+          class="textarea"
+          value="{{importText}}"
+          placeholder="支持每行一个姓名，也兼容“学号 姓名”格式&#10;例如：&#10;示例甲&#10;示例乙"
+          placeholder-class="input-placeholder"
+          bindinput="onImportTextInput"
+        />
+        <button
+          class="button"
+          loading="{{importingStudents}}"
+          disabled="{{savingGroup || deletingGroup || importingStudents || !classCode}}"
+          bindtap="importStudents"
+        >
+          {{importingStudents ? '导入中...' : '导入班级学生名单'}}
+        </button>
+      </view>
+
+      <view class="glass card" wx:if="{{groupLoading}}">
+        <view class="muted">小组成绩对比加载中...</view>
+      </view>
+
+      <view class="glass card" wx:if="{{!groupLoading && groups.length}}">
+        <view class="label">小组结果</view>
+        <view wx:for="{{groups}}" wx:key="groupName" class="result-card">
+          <view class="result-head">
+            <view class="score-name">#{{item.rank}} {{item.groupName}}</view>
+            <view class="score-total">{{item.averageTotal}}</view>
+          </view>
+          <view class="muted">语文 {{item.averageChinese}} / 数学 {{item.averageMath}} / 英语 {{item.averageEnglish}}</view>
+          <view class="muted">物理 {{item.averagePhysics}} / 化学 {{item.averageChemistry}} / 生物 {{item.averageBiology}}</view>
+          <view class="muted" wx:if="{{sortMetric !== 'averageTotal'}}">总均分原始名次 #{{item.originalRank}} / 当前按 {{sortLabelText}} 排名</view>
+          <view class="muted" wx:if="{{item.memberNamesText}}">成员：{{item.memberNamesText}}</view>
+          <view class="muted">强势科目：{{item.strengthSubjectsText}}</view>
+          <view class="muted">弱势科目：{{item.weakSubjectsText}}</view>
+        </view>
+      </view>
+
+      <view class="glass card" wx:if="{{!groupLoading && !groups.length}}">
+        <view class="muted">当前考试还没有小组，先新增一个小组再保存成员。</view>
+      </view>
+    </block>
+  </block>
+</view>

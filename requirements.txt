@@ -1,0 +1,6 @@
+# Standalone spreadsheet exporter
+requests>=2.32,<3
+pandas>=2.2,<4
+openpyxl>=3.1,<4
+# Optional project documentation generator
+python-docx>=1.1,<2

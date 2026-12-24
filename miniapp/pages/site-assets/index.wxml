@@ -1,0 +1,14 @@
+<view class="page asset-page">
+  <view wx:if="{{!allowed}}">仅管理员可以修改品牌图片</view>
+  <block wx:else>
+    <view class="asset-editor"><view class="title">网站 Logo</view><view class="asset-preview"><image wx:if="{{logoDraft || siteContent.logoUrl}}" src="{{logoDraft || siteContent.logoUrl}}" mode="aspectFit" /><text wx:else>7</text></view>
+      <view class="muted">PNG / JPG，最多 2MB，建议正方形</view>
+      <view class="asset-actions"><button class="button ghost" data-kind="logo" disabled="{{busy}}" bindtap="choose">选择图片</button><button wx:if="{{logoDraft}}" class="button" data-kind="logo" disabled="{{busy}}" loading="{{busy}}" bindtap="save">保存图片</button><button wx:if="{{logoDraft}}" class="button ghost" data-kind="logo" disabled="{{busy}}" bindtap="cancel">取消</button><button wx:if="{{siteContent.logoUrl && !logoDraft}}" class="button ghost" data-kind="logo" disabled="{{busy}}" bindtap="reset">恢复默认</button></view>
+    </view>
+    <view class="asset-editor"><view class="title">成绩单水印</view><view class="asset-preview watermark"><image wx:if="{{watermarkDraft || siteContent.watermarkUrl}}" src="{{watermarkDraft || siteContent.watermarkUrl}}" mode="aspectFit" /><text wx:else>7DG成绩分析中心</text></view>
+      <view class="muted">PNG / JPG，最多 2MB，建议透明背景</view>
+      <view class="asset-actions"><button class="button ghost" data-kind="watermark" disabled="{{busy}}" bindtap="choose">选择图片</button><button wx:if="{{watermarkDraft}}" class="button" data-kind="watermark" disabled="{{busy}}" loading="{{busy}}" bindtap="save">保存图片</button><button wx:if="{{watermarkDraft}}" class="button ghost" data-kind="watermark" disabled="{{busy}}" bindtap="cancel">取消</button><button wx:if="{{siteContent.watermarkUrl && !watermarkDraft}}" class="button ghost" data-kind="watermark" disabled="{{busy}}" bindtap="reset">恢复默认</button></view>
+    </view>
+    <view class="error-text" wx:if="{{error}}">{{error}}</view><view wx:if="{{message}}">{{message}}</view>
+  </block>
+</view>

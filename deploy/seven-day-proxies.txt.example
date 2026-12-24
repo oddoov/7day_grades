@@ -1,0 +1,6 @@
+# HTTP CONNECT only. Replace the examples with authorized, fixed endpoints.
+# Format: host:port, one endpoint per line. No URLs, keys or passwords.
+# egress-a.example.org:3128
+# egress-b.example.org:8080
+# Owned IPv4 ranges for the directory: /24 through /32, one port per rule.
+# 192.0.2.0/28:3128

@@ -1,0 +1,93 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+  application:
+    name: seven-dg-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/seven_dg?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:seven_dg}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+  mail:
+    host: ${MAIL_HOST:smtp.qq.com}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET}
+    access-token-expire-minutes: 120
+    jwt-issuer: ${JWT_ISSUER:seven-dg}
+  domain:
+    public-base-url: ${PUBLIC_BASE_URL:https://grades.example.invalid}
+  notification:
+    sms-enabled: ${SMS_ENABLED:false}
+    mini-program-enabled: ${MINI_PROGRAM_ENABLED:false}
+  wechat:
+    mini-program:
+      app-id: ${WECHAT_MINIAPP_APP_ID:}
+      app-secret: ${WECHAT_MINIAPP_SECRET:}
+      discipline-template-id: ${WECHAT_DISCIPLINE_TEMPLATE_ID:}
+      discipline-page: ${WECHAT_DISCIPLINE_PAGE:pages/discipline/index}
+      thing-key: ${WECHAT_DISCIPLINE_THING_KEY:thing1}
+      student-key: ${WECHAT_DISCIPLINE_STUDENT_KEY:thing2}
+      time-key: ${WECHAT_DISCIPLINE_TIME_KEY:time3}
+      remark-key: ${WECHAT_DISCIPLINE_REMARK_KEY:thing4}
+      grade-template-id: ${WECHAT_GRADE_TEMPLATE_ID:}
+      grade-page: ${WECHAT_GRADE_PAGE:pages/grades/index}
+      grade-info-type-key: ${WECHAT_GRADE_INFO_TYPE_KEY:thing3}
+      grade-source-key: ${WECHAT_GRADE_SOURCE_KEY:thing4}
+      grade-author-key: ${WECHAT_GRADE_AUTHOR_KEY:thing6}
+      grade-category-key: ${WECHAT_GRADE_CATEGORY_KEY:short_thing13}
+      grade-title-key: ${WECHAT_GRADE_TITLE_KEY:thing12}
+  seven-day:
+    base-url: ${SEVEN_DAY_BASE_URL:https://fx.7net.cc}
+    user-code: ${SEVEN_DAY_USER_CODE:}
+    password: ${SEVEN_DAY_PASSWORD:}
+    school-code: ${SEVEN_DAY_SCHOOL_CODE:}
+    grade: ${SEVEN_DAY_GRADE:G2}
+    exam-type: ${SEVEN_DAY_EXAM_TYPE:周测}
+    request-timeout: ${SEVEN_DAY_REQUEST_TIMEOUT:90s}
+    request-max-attempts: ${SEVEN_DAY_REQUEST_MAX_ATTEMPTS:3}
+    # class-code-map 留空时按 grade 自动推导（2501~2519 -> {grade}01~{grade}19,
+    # MJ2501~MJ2505 -> {grade}21~{grade}25）。升年级只改上面的 grade 即可。
+    # 只有个别班级编号不规则时才需要在这里显式覆盖整张映射表。
+  ai-review:
+    provider-code: ${AI_REVIEW_PROVIDER_CODE:DEEPSEEK}
+    provider-name: ${AI_REVIEW_PROVIDER_NAME:DeepSeek}
+    api-base-url: ${AI_REVIEW_BASE_URL:${AI_REVIEW_API_BASE_URL:https://api.deepseek.com}}
+    api-key: ${AI_REVIEW_API_KEY:}
+    model-name: ${AI_REVIEW_MODEL:${AI_REVIEW_MODEL_NAME:deepseek-v4-flash}}
+    vision-provider-name: ${AI_VISION_PROVIDER_NAME:OpenAI}
+    vision-api-base-url: ${AI_VISION_BASE_URL:${AI_VISION_API_BASE_URL:https://api.openai.com/v1}}
+    vision-api-key: ${AI_VISION_API_KEY:}
+    vision-model-name: ${AI_VISION_MODEL:${AI_VISION_MODEL_NAME:gpt-5.4}}
+    vision-max-images: ${AI_VISION_MAX_IMAGES:3}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

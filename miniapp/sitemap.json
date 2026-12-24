@@ -1,0 +1,9 @@
+{
+  "desc": "7DG sitemap",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

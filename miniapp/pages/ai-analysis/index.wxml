@@ -1,0 +1,198 @@
+<view class="page">
+  <view class="glass card">
+    <view class="title">AI 成绩分析</view>
+    <view class="muted">按班级或学生生成总分、学科排名、小题分和答题卡证据分析。</view>
+    <view class="tags">
+      <view class="pill">{{examName || '未选择考试'}}</view>
+      <view class="pill">{{questionSubject}}</view>
+      <view class="pill">{{scope === 'STUDENT' ? '学生分析' : '班级分析'}}</view>
+    </view>
+  </view>
+
+  <view class="glass card" wx:if="{{!canUseAi}}">
+    <view class="muted">当前角色没有 AI 分析权限，请使用老师、主任或管理员账号登录。</view>
+  </view>
+
+  <block wx:if="{{canUseAi}}">
+    <view class="glass card">
+      <view class="label">分析范围</view>
+      <picker mode="selector" range="{{scopeOptions}}" value="{{scopeIndex}}" bindchange="onScopeChange">
+        <view class="picker-field">{{scopeOptions[scopeIndex]}}</view>
+      </picker>
+
+      <view class="label section-gap">班级</view>
+      <picker mode="selector" range="{{classLabels}}" value="{{classIndex}}" bindchange="onClassChange" wx:if="{{canSwitchClass}}">
+        <view class="picker-field">{{classLabels[classIndex] || '请选择班级'}}</view>
+      </picker>
+      <view class="picker-field" wx:else>{{profile.className || profile.classCode || '当前老师班级'}}</view>
+
+      <view class="label section-gap">考试</view>
+      <picker mode="selector" range="{{exams}}" value="{{examIndex}}" bindchange="onExamChange">
+        <view class="picker-field">{{examName || '暂无考试'}}</view>
+      </picker>
+
+      <block wx:if="{{scope === 'STUDENT'}}">
+        <view class="label section-gap">学生</view>
+        <picker mode="selector" range="{{studentLabels}}" value="{{studentIndex}}" bindchange="onStudentChange">
+          <view class="picker-field">{{studentName ? (studentName + (studentCode ? ' / ' + studentCode : '')) : '请选择学生'}}</view>
+        </picker>
+        <view class="student-switch-actions">
+          <button class="mini-button ghost" bindtap="previousStudent" disabled="{{!students.length}}">上一位</button>
+          <button class="mini-button ghost" bindtap="nextStudent" disabled="{{!students.length}}">下一位</button>
+        </view>
+        <input class="input" value="{{studentName}}" placeholder="也可手动输入姓名" placeholder-class="input-placeholder" bindinput="onStudentNameInput" />
+      </block>
+
+      <view class="label section-gap">小题分科目</view>
+      <picker mode="selector" range="{{subjects}}" value="{{subjectIndex}}" bindchange="onSubjectChange">
+        <view class="picker-field">{{questionSubject}}</view>
+      </picker>
+
+      <view class="check-row">
+        <switch checked="{{includeQuestionScores}}" bindchange="onIncludeQuestionScoresChange" />
+        <view>纳入七天小题分</view>
+      </view>
+
+      <view class="label section-gap">老师关注点</view>
+      <textarea class="textarea" value="{{teacherFocus}}" placeholder="例如：重点分析语文作文、数学压轴题、临界生提分" placeholder-class="input-placeholder" bindinput="onTeacherFocusInput" />
+
+      <block wx:if="{{scope === 'STUDENT'}}">
+        <view class="label">答题卡备注</view>
+        <textarea class="textarea" value="{{answerSheetNote}}" placeholder="可填人工观察到的答题卡问题" placeholder-class="input-placeholder" bindinput="onAnswerSheetNoteInput" />
+      </block>
+
+      <button class="button analyze-button" loading="{{analyzing}}" disabled="{{analyzing || loading}}" bindtap="analyze">
+        {{analyzing ? 'AI 分析中...' : '生成 AI 分析'}}
+      </button>
+      <view class="ai-status {{resultTone}}" wx:if="{{resultMessage}}">{{resultMessage}}</view>
+    </view>
+
+    <view class="glass card" wx:if="{{loading}}">
+      <view class="muted">AI 分析选项加载中...</view>
+    </view>
+
+    <block wx:if="{{result}}">
+      <view class="glass card">
+        <view class="label">分析摘要</view>
+        <view class="summary-grid">
+          <view class="summary-item">
+            <view class="muted">班级均分</view>
+            <view class="summary-value">{{result.classAverageText}}</view>
+          </view>
+          <view class="summary-item">
+            <view class="muted">学校均分</view>
+            <view class="summary-value">{{result.schoolAverageText}}</view>
+          </view>
+          <view class="summary-item">
+            <view class="muted">样本人数</view>
+            <view class="summary-value">{{result.studentCountText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="glass card" wx:for="{{result.markdownBlocks}}" wx:key="title">
+        <view class="score-name">{{item.title}}</view>
+        <view class="ai-line" wx:for="{{item.lines}}" wx:for-item="line" wx:key="*this">{{line}}</view>
+      </view>
+
+      <view class="glass card" wx:if="{{result.subjectEvaluations.length}}">
+        <view class="label">学科评价</view>
+        <view class="subject-eval-grid">
+          <view class="subject-eval-card {{item.toneClass}} {{item.focusClass}}" wx:for="{{result.subjectEvaluations}}" wx:key="key">
+            <view class="subject-eval-head">
+              <view class="score-name">{{item.label}}</view>
+              <view class="subject-level">{{item.level}}</view>
+            </view>
+            <view class="subject-score-row">
+              <view class="muted">{{item.metricLabel}}</view>
+              <view class="summary-value subject-value">{{item.metricValue}}</view>
+            </view>
+            <view class="muted">{{item.compareText}}</view>
+            <view class="muted">{{item.rankText}}</view>
+            <view class="subject-comment">{{item.evaluation}}</view>
+            <view class="subject-action">{{item.action}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="glass card" wx:elif="{{result.subjectStats.length}}">
+        <view class="label">学科证据</view>
+        <view class="subject-grid">
+          <view class="subject-card" wx:for="{{result.subjectStats}}" wx:key="key">
+            <view class="score-name">{{item.label}}</view>
+            <view class="question-score">班均 {{item.averageText}}</view>
+            <view class="muted">校均 {{item.schoolAverageText}} / 最高 {{item.maxText}} / 最低 {{item.minText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="glass card" wx:if="{{result.selectedWeakSubjectsText || result.classWeakSubjectsText}}">
+        <view class="label">{{scope === 'STUDENT' ? '当前薄弱科目' : '班级薄弱科目'}}</view>
+        <view class="muted">{{result.selectedWeakSubjectsText || result.classWeakSubjectsText}}</view>
+      </view>
+
+      <view class="glass card" wx:if="{{result.weakQuestions.length}}">
+        <view class="label">{{result.rateAnalysis.weakQuestions.length ? '得分率薄弱小题' : '薄弱小题'}}</view>
+        <view class="muted sync-tip" wx:if="{{result.rateAnalysis.message}}">{{result.rateAnalysis.message}}</view>
+        <view class="subject-grid" wx:if="{{!result.rateAnalysis.weakQuestions.length}}">
+          <view class="subject-card" wx:for="{{result.weakQuestions}}" wx:key="no">
+            <view class="score-name">第 {{item.no}} 题</view>
+            <view class="question-score">{{item.scoreText}}</view>
+            <view class="muted">{{item.type}} / 得分率 {{item.rateText}}</view>
+          </view>
+        </view>
+        <view class="subject-grid" wx:else>
+          <view class="subject-card rate-card {{item.toneClass}}" wx:for="{{result.rateAnalysis.weakQuestions}}" wx:key="no">
+            <view class="subject-eval-head">
+              <view class="score-name">第 {{item.th || item.no}} 题</view>
+              <view class="subject-level">{{item.level}}</view>
+            </view>
+            <view class="question-score">{{item.targetRateText}}</view>
+            <view class="muted">均分 {{item.targetAvgText}}{{result.rateAnalysis.classMatched ? (' / 较全校 ' + item.gapText) : ''}}</view>
+            <view class="subject-action">{{item.analysis}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="glass card" wx:if="{{result.answerSheets.length}}">
+        <view class="label">答题卡证据</view>
+        <view class="muted sync-tip">图片识别和文字分析独立运行；重新识别图片只更新当前科目的图片观察。</view>
+        <view class="answer-sheet" wx:for="{{result.answerSheets}}" wx:key="subject">
+          <view>
+            <view class="score-name">{{item.subject}}</view>
+            <view class="muted">{{item.displayNote || '未填写人工备注'}}</view>
+            <view class="vision-status" wx:if="{{item.aiVisionStatus}}">{{item.aiVisionStatus}}</view>
+            <view class="vision-summary" wx:if="{{item.aiVisionSummary}}">{{item.aiVisionSummary}}</view>
+            <textarea
+              class="answer-sheet-note"
+              value="{{item.displayNote}}"
+              data-subject="{{item.subject}}"
+              placeholder="补充这科的图片观察备注"
+              placeholder-class="input-placeholder"
+              bindinput="onAnswerSheetItemNoteInput"
+            />
+          </view>
+          <view class="answer-sheet-actions">
+            <button class="mini-button ghost" wx:if="{{item.firstImageUrl}}" data-subject="{{item.subject}}" bindtap="previewAnswerSheet">查看 {{item.imageCount}} 张图片</button>
+            <button
+              class="mini-button"
+              wx:if="{{item.firstImageUrl}}"
+              data-subject="{{item.subject}}"
+              loading="{{visionAnalyzingSubject === item.subject}}"
+              disabled="{{!!visionAnalyzingSubject || analyzing}}"
+              bindtap="analyzeAnswerSheetVision"
+            >
+              {{visionAnalyzingSubject === item.subject ? '图片识别中...' : '重新识别图片'}}
+            </button>
+            <view class="muted" wx:if="{{!item.firstImageUrl}}">未返回图片</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="glass card" wx:if="{{result.warnings.length}}">
+        <view class="label">数据提醒</view>
+        <view class="ai-line" wx:for="{{result.warnings}}" wx:key="*this">{{item}}</view>
+      </view>
+    </block>
+  </block>
+</view>

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7DG 静态原型 · 示例数据</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #0F172A;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            background: #1E293B;
+            border-right: 1px solid rgba(248, 250, 252, 0.1);
+            padding: 24px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            padding: 0 24px 32px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #F8FAFC;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-section {
+            margin-bottom: 32px;
+        }
+
+        .nav-title {
+            padding: 0 24px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #94A3B8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            color: #CBD5E1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(248, 250, 252, 0.05);
+            color: #F8FAFC;
+        }
+
+        .nav-item.active {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38BDF8;
+            border-left-color: #38BDF8;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 主内容区 */
+        .main {
+            flex: 1;
+            padding: 32px 40px;
+            overflow-y: auto;
+        }
+
+        .header {
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #F8FAFC;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #94A3B8;
+        }
+
+        /* 工具栏 */
+        .toolbar {
+            background: #1E293B;
+            border: 1px solid rgba(248, 250, 252, 0.1);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: #0F172A;
+            border: 1px solid rgba(248, 250, 252, 0.1);
+            border-radius: 8px;
+            padding: 10px 16px 10px 40px;
+            color: #F8FAFC;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #38BDF8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+        }
+
+        .search-box input::placeholder {
+            color: #64748B;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748B;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-btn, .action-btn {
+            padding: 10px 16px;
+            background: #0F172A;
+            border: 1px solid rgba(248, 250, 252, 0.1);
+            border-radius: 8px;
+            color: #CBD5E1;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: #38BDF8;
+            color: #38BDF8;
+        }
+
+        .action-btn.primary {
+            background: #F97316;
+            border-color: #F97316;
+            color: #FFF;
+            font-weight: 500;
+        }
+
+        .action-btn.primary:hover {
+            background: #EA580C;
+            border-color: #EA580C;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+        }
+
+        /* 表格容器 */
+        .table-container {
+            background: #1E293B;
+            border: 1px solid rgba(248, 250, 252, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #0F172A;
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #94A3B8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(248, 250, 252, 0.1);
+        }
+
+        td {
+            padding: 20px;
+            font-size: 14px;
+            color: #E2E8F0;
+            border-bottom: 1px solid rgba(248, 250, 252, 0.05);
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #38BDF8, #22D3EE);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #FFF;
+        }
+
+        .student-name {
+            font-weight: 500;
+            color: #F8FAFC;
+        }
+
+        .score {
+            font-weight: 600;
+            font-size: 16px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .score.high {
+            color: #4ADE80;
+        }
+
+        .score.medium {
+            color: #38BDF8;
+        }
+
+        .score.low {
+            color: #F97316;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-badge.pending {
+            background: rgba(251, 191, 36, 0.15);
+            color: #FDE047;
+        }
+
+        .status-badge.approved {
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ADE80;
+        }
+
+        .status-badge.rejected {
+            background: rgba(248, 113, 113, 0.15);
+            color: #F87171;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            padding: 8px 12px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 6px;
+            color: #38BDF8;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .icon-btn.danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: #EF4444;
+        }
+
+        .icon-btn.danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            background: #1E293B;
+            border-top: 1px solid rgba(248, 250, 252, 0.05);
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: #94A3B8;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            background: #0F172A;
+            border: 1px solid rgba(248, 250, 252, 0.1);
+            border-radius: 6px;
+            color: #CBD5E1;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        .page-btn:hover:not(.active):not(:disabled) {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: #38BDF8;
+            color: #38BDF8;
+        }
+
+        .page-btn.active {
+            background: #38BDF8;
+            border-color: #38BDF8;
+            color: #0F172A;
+            font-weight: 600;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .time {
+            color: #94A3B8;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="logo">📊 成绩管理系统</div>
+
+            <nav>
+                <div class="nav-section">
+                    <div class="nav-title">成绩管理</div>
+                    <a href="#" class="nav-item active">
+                        <span class="nav-icon">📋</span>
+                        七日成绩
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📊</span>
+                        成绩统计
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📈</span>
+                        成绩分析
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📁</span>
+                        历史记录
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-title">系统管理</div>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">👥</span>
+                        学生管理
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📚</span>
+                        课程管理
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">⚙️</span>
+                        系统设置
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- 主内容 -->
+        <main class="main">
+            <header class="header">
+                <h1>七日成绩</h1>
+                <p class="header-subtitle">最近 7 天提交的成绩记录</p>
+            </header>
+
+            <!-- 工具栏 -->
+            <div class="toolbar">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" placeholder="搜索学生姓名或课程...">
+                </div>
+                <div class="filter-group">
+                    <button class="filter-btn">
+                        📅 时间筛选
+                    </button>
+                    <button class="filter-btn">
+                        🎯 状态筛选
+                    </button>
+                    <button class="filter-btn">
+                        📚 课程筛选
+                    </button>
+                    <button class="action-btn primary">
+                        ➕ 添加成绩
+                    </button>
+                </div>
+            </div>
+
+            <!-- 表格 -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>学生</th>
+                            <th>课程</th>
+                            <th>成绩</th>
+                            <th>提交时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="avatar">示</div>
+                                    <span class="student-name">示例学生1</span>
+                                </div>
+                            </td>
+                            <td>高等数学</td>
+                            <td><span class="score high">98</span></td>
+                            <td><span class="time">2025-01-25 10:00</span></td>
+                            <td>
+                                <span class="status-badge approved">
+                                    <span class="status-dot"></span>
+                                    已通过
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <button class="icon-btn">✏️ 编辑</button>
+                                    <button class="icon-btn danger">🗑️ 删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="avatar">示</div>
+                                    <span class="student-name">示例学生2</span>
+                                </div>
+                            </td>
+                            <td>大学物理</td>
+                            <td><span class="score medium">86</span></td>
+                            <td><span class="time">2025-01-24 10:00</span></td>
+                            <td>
+                                <span class="status-badge pending">
+                                    <span class="status-dot"></span>
+                                    待审核
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <button class="icon-btn">✏️ 编辑</button>
+                                    <button class="icon-btn danger">🗑️ 删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="avatar">示</div>
+                                    <span class="student-name">示例学生3</span>
+                                </div>
+                            </td>
+                            <td>英语</td>
+                            <td><span class="score medium">80</span></td>
+                            <td><span class="time">2025-01-23 10:00</span></td>
+                            <td>
+                                <span class="status-badge approved">
+                                    <span class="status-dot"></span>
+                                    已通过
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <button class="icon-btn">✏️ 编辑</button>
+                                    <button class="icon-btn danger">🗑️ 删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="avatar">示</div>
+                                    <span class="student-name">示例学生4</span>
+                                </div>
+                            </td>
+                            <td>计算机基础</td>
+                            <td><span class="score low">70</span></td>
+                            <td><span class="time">2025-01-22 10:00</span></td>
+                            <td>
+                                <span class="status-badge rejected">
+                                    <span class="status-dot"></span>
+                                    需修改
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <button class="icon-btn">✏️ 编辑</button>
+                                    <button class="icon-btn danger">🗑️ 删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="avatar">示</div>
+                                    <span class="student-name">示例学生5</span>
+                                </div>
+                            </td>
+                            <td>线性代数</td>
+                            <td><span class="score high">94</span></td>
+                            <td><span class="time">2025-01-21 10:00</span></td>
+                            <td>
+                                <span class="status-badge approved">
+                                    <span class="status-dot"></span>
+                                    已通过
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <button class="icon-btn">✏️ 编辑</button>
+                                    <button class="icon-btn danger">🗑️ 删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="avatar">示</div>
+                                    <span class="student-name">示例学生6</span>
+                                </div>
+                            </td>
+                            <td>数据结构</td>
+                            <td><span class="score medium">83</span></td>
+                            <td><span class="time">2025-01-20 10:00</span></td>
+                            <td>
+                                <span class="status-badge pending">
+                                    <span class="status-dot"></span>
+                                    待审核
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <button class="icon-btn">✏️ 编辑</button>
+                                    <button class="icon-btn danger">🗑️ 删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- 分页 -->
+                <div class="pagination">
+                    <div class="pagination-info">
+                        显示 1-6 条，共 42 条记录
+                    </div>
+                    <div class="pagination-controls">
+                        <button class="page-btn" disabled>上一页</button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <button class="page-btn">...</button>
+                        <button class="page-btn">7</button>
+                        <button class="page-btn">下一页</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

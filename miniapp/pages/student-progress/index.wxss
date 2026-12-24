@@ -1,0 +1,11 @@
+@import "../../app.wxss";
+@import "../../styles/grade-analysis.wxss";
+.analysis-metrics view { flex-basis: 42%; }
+.observations { border-bottom: 1rpx solid #dfe6e3; padding: 24rpx 0; }
+.observations view { font-size: 26rpx; line-height: 1.8; padding: 4rpx 0; }
+.observations view:last-child { color: #66736f; font-size: 23rpx; }
+.progress-chart-scroll { width: 100%; margin-top: 20rpx; }
+.exam-row, .subject-row { padding: 24rpx 0; border-bottom: 1rpx solid #dfe6e3; }
+.exam-name { display: block; font-size: 27rpx; font-weight: 600; margin-bottom: 8rpx; }
+.exam-values { display: flex; flex-wrap: wrap; gap: 12rpx 24rpx; font-size: 23rpx; color: #66736f; padding-top: 12rpx; }
+.subject-title { display: flex; justify-content: space-between; gap: 20rpx; font-size: 27rpx; font-weight: 600; }

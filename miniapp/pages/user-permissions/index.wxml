@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="title">用户功能权限</view>
+  <view class="result-line failed" wx:if="{{error}}">{{error}}</view>
+  <view class="result-line success" wx:if="{{message}}">{{message}}</view>
+  <view class="permission-editor" wx:if="{{editing}}">
+    <view class="label">{{editing.displayName}} · {{editing.username}}</view>
+    <view class="muted" wx:if="{{editing.roleType === 'ADMIN'}}">管理员拥有全部权限</view>
+    <checkbox-group bindchange="changePermissions">
+      <label class="permission-row" wx:for="{{options}}" wx:key="value">
+        <checkbox value="{{item.value}}" checked="{{item.checked}}" disabled="{{saving || editing.roleType === 'ADMIN'}}" color="#277f8f" />
+        <text>{{item.label}}</text>
+      </label>
+    </checkbox-group>
+    <view class="permission-actions">
+      <button class="button" loading="{{saving}}" disabled="{{saving || editing.roleType === 'ADMIN'}}" bindtap="save">保存权限</button>
+      <button class="button ghost" disabled="{{saving}}" bindtap="cancel">取消</button>
+    </view>
+  </view>
+  <input class="input" placeholder="搜索姓名或用户名" value="{{keyword}}" bindinput="search" />
+  <view class="muted" wx:if="{{loading}}">加载中…</view>
+  <view class="user-row" wx:for="{{visibleUsers}}" wx:key="id">
+    <view class="user-copy"><view>{{item.displayName}} · {{item.username}}</view><view class="muted">{{item.roleType}} / {{item.featurePermissions.length}} 项权限</view></view>
+    <button class="button ghost" size="mini" disabled="{{saving}}" data-id="{{item.id}}" bindtap="edit">权限</button>
+  </view>
+  <view class="muted" wx:if="{{!loading && !visibleUsers.length && !error}}">没有匹配的用户</view>
+  <view class="permission-actions" wx:if="{{pages > 1}}">
+    <button class="button ghost" disabled="{{page <= 1}}" data-step="-1" bindtap="changePage">上一页</button>
+    <text>{{page}} / {{pages}}</text>
+    <button class="button ghost" disabled="{{page >= pages}}" data-step="1" bindtap="changePage">下一页</button>
+  </view>
+</view>

@@ -1,0 +1,23 @@
+<view class="page analysis-page">
+  <view class="analysis-filters">
+    <picker range="{{classOptions}}" range-key="className" value="{{classIndex}}" bindchange="onClass" disabled="{{!classOptions.length}}"><view class="analysis-picker">{{classOptions[classIndex].className || '选择班级'}} · {{classCode}} ▾</view></picker>
+    <input class="analysis-input" type="text" placeholder="查找当前班级学生姓名或考号" value="{{search}}" bindinput="onSearch" />
+    <picker range="{{options}}" range-key="label" value="{{studentIndex}}" bindchange="onStudent" disabled="{{!options.length}}"><view class="analysis-picker">{{studentLabel}} ▾</view></picker>
+    <view class="muted" wx:if="{{search && !options.length}}">没有匹配的学生</view>
+    <picker range="{{counts}}" value="{{countIndex}}" bindchange="onCount"><view class="analysis-picker">最近 {{counts[countIndex]}} 次考试 ▾</view></picker>
+  </view>
+  <view class="analysis-error" wx:if="{{error}}">{{error}}<button class="button ghost" bindtap="load" disabled="{{loading}}">重试</button></view>
+  <view class="analysis-empty" wx:if="{{loading}}">正在分析近期考试…</view>
+  <block wx:if="{{!loading && result.scores.length}}">
+    <view class="analysis-heading">{{result.studentName}}的进退步</view><view class="muted">最近 {{result.scores.length}} 次考试</view>
+    <view class="analysis-metrics"><view><text>最新总分</text><text class="metric-value">{{total}}</text></view><view><text>总分较首场</text><text class="metric-value">{{totalChange}}</text></view><view><text>年级位次较首场</text><text class="metric-value">{{gradeChange}}</text></view><view><text>班级位次较首场</text><text class="metric-value">{{classChange}}</text></view></view>
+    <view class="observations"><view wx:for="{{result.observations}}" wx:key="*this">{{item}}</view></view>
+    <view class="analysis-heading">考试变化</view>
+    <picker range="{{metrics}}" range-key="label" value="{{metricIndex}}" bindchange="onMetric"><view class="analysis-picker">{{metrics[metricIndex].label}} ▾</view></picker>
+    <scroll-view scroll-x class="progress-chart-scroll"><canvas type="2d" id="progressCanvas" style="width: {{chartWidth}}px; height: 240px;"></canvas></scroll-view>
+    <view class="exam-row" wx:for="{{scoreRows}}" wx:key="number"><view><text class="exam-name">第 {{item.number}} 场 · {{item.examName}}</text><text class="muted">{{item.examDate}}</text></view><view class="exam-values"><text>{{metrics[metricIndex].label}} {{item.value}}</text><text>班级位次 {{item.classRankText}}</text><text>年级位次 {{item.gradeRankText}}</text></view></view>
+    <view class="analysis-heading">单科变化</view>
+    <view class="subject-row" wx:for="{{subjectRows}}" wx:key="key"><view class="subject-title"><text>{{item.label}}</text><text class="{{item.tone}}">较首场 {{item.changeText}}</text></view><view class="exam-values"><text>首场 {{item.firstText}}</text><text>最新 {{item.latestText}}</text><text>较上场 {{item.previousText}}</text><text>{{item.validCount}} 场有成绩</text></view></view>
+  </block>
+  <view class="analysis-empty" wx:if="{{!loading && !error && !result.scores.length}}">暂无可分析的考试成绩</view>
+</view>

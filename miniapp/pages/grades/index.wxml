@@ -1,0 +1,624 @@
+<view class="page">
+  <view class="glass card">
+    <view class="title"><image wx:if="{{siteContent.logoUrl}}" class="site-logo-inline" src="{{siteContent.logoUrl}}" mode="aspectFit" binderror="onLogoError" />{{siteContent.brandNameEn}} 成绩中心</view>
+    <view class="muted">当前角色：{{profile.role}} {{selectedClassLabel ? ('/ ' + selectedClassLabel) : (profile.className ? ('/ ' + profile.className) : '')}}</view>
+    <view class="tags">
+      <view class="pill" wx:if="{{profile.classCode}}">{{profile.classCode}}</view>
+      <view class="pill" wx:if="{{profile.studentCode}}">{{profile.studentCode}}</view>
+      <view class="pill" bindtap="goProfile">查看账号信息</view>
+      <view class="pill" wx:if="{{canUseGroupAnalysis}}" bindtap="goComparison">班级对比</view>
+      <view class="pill" wx:if="{{canViewGrades}}" bindtap="goProgress">个人进退步</view>
+      <view class="pill" wx:if="{{canUseGroupAnalysis}}" bindtap="goGroups">进入小组分析</view>
+      <view class="pill" wx:if="{{canUseAiAnalysis}}" bindtap="goAiAnalysis">AI 分析</view>
+      <view class="pill notice-shortcut" wx:if="{{canPublishGradeNotifications}}" bindtap="scrollToGradeNotice">成绩通知</view>
+      <view class="pill" wx:if="{{canViewDiscipline}}" bindtap="goDiscipline">违纪记录</view>
+    </view>
+    <button class="button ghost share-button" open-type="share">分享成绩页</button>
+  </view>
+
+  <view class="glass card" wx:if="{{!canViewGrades}}">{{loadErrorText || '当前账号未获成绩查看权限，请联系管理员。'}}</view>
+  <block wx:if="{{canViewGrades}}">
+  <view class="glass card" wx:if="{{canSyncScores && canViewGrades}}">
+    <view class="label">七天成绩拉取</view>
+    <view class="sync-row">
+      <input
+        class="input sync-input"
+        type="number"
+        value="{{syncRecentExamCount}}"
+        placeholder="最新几次"
+        placeholder-class="input-placeholder"
+        bindinput="onSyncRecentExamCountInput"
+      />
+      <button class="button sync-button" loading="{{syncingScores}}" disabled="{{syncingScores}}" bindtap="syncSevenDayScores">
+        {{syncingScores ? '拉取中...' : '拉取成绩'}}
+      </button>
+    </view>
+    <view class="check-row sync-question-score-toggle">
+      <switch checked="{{syncIncludeQuestionScores}}" bindchange="onSyncIncludeQuestionScoresChange" />
+      <view class="sync-toggle-copy">
+        <view>同步小题分</view>
+        <view class="muted">关闭后只拉取总分和排名</view>
+      </view>
+    </view>
+    <view class="sync-subject-picker" wx:if="{{syncIncludeQuestionScores}}">
+      <view class="sync-subject-head">
+        <view>
+          <view class="sync-subject-title">选择小题分科目</view>
+          <view class="muted">已选 {{syncQuestionScoreSubjects.length}} 科</view>
+        </view>
+        <view class="sync-subject-actions">
+          <view bindtap="selectAllSyncQuestionSubjects">全选</view>
+          <view bindtap="clearSyncQuestionSubjects">清空</view>
+        </view>
+      </view>
+      <checkbox-group class="sync-subject-grid" bindchange="onSyncQuestionScoreSubjectsChange">
+        <label class="sync-subject-option {{item.checked ? 'is-active' : ''}}" wx:for="{{syncQuestionSubjectOptions}}" wx:key="value">
+          <checkbox value="{{item.value}}" checked="{{item.checked}}" color="#277f8f" />
+          <text>{{item.label}}</text>
+        </label>
+      </checkbox-group>
+      <view class="muted sync-subject-hint" wx:if="{{!syncQuestionScoreSubjects.length}}">至少选择一个科目后才能拉取。</view>
+    </view>
+    <view class="muted sync-tip">
+      {{profile.role === 'TEACHER' ? '老师只拉取本班成绩，并尝试包含未发布但已有成绩的考试。' : '主任和管理员按当前班级筛选拉取，选择“全部班级”会拉取全部，并尝试包含未发布但已有成绩的考试。'}}
+    </view>
+    <view class="result-line {{syncResultTone}}" wx:if="{{syncResultText}}">{{syncResultText}}</view>
+  </view>
+
+  <view class="glass card" wx:if="{{canSyncScores}}">
+    <view class="operation-head">
+      <view>
+        <view class="label">成绩页操作日志</view>
+        <view class="muted">记录谁在什么时候拉取成绩、发布通知、结果状态和原始过程。</view>
+      </view>
+      <button class="button ghost log-refresh-button" loading="{{loadingOperationLogs}}" disabled="{{loadingOperationLogs}}" bindtap="loadOperationLogs">
+        {{loadingOperationLogs ? '刷新中' : '刷新'}}
+      </button>
+    </view>
+    <view class="operation-error" wx:if="{{operationLogErrorText}}">
+      <view class="result-line failed">{{operationLogErrorText}}</view>
+      <button class="button ghost mini-retry-button" loading="{{loadingOperationLogs}}" disabled="{{loadingOperationLogs}}" bindtap="loadOperationLogs">
+        重试
+      </button>
+    </view>
+    <view class="operation-log-list" wx:if="{{operationLogRows.length}}">
+      <view class="operation-log-item" wx:for="{{operationLogRows}}" wx:key="id">
+        <view class="operation-log-top">
+          <view class="operation-status {{item.statusClass}}">{{item.statusText}}</view>
+          <view class="operation-log-main">
+            <view class="score-name">{{item.featureText}} / {{item.actionText}}</view>
+            <view class="muted">{{item.createdAtText}} / {{item.operatorText}} / {{item.durationText}}</view>
+          </view>
+        </view>
+        <view class="muted operation-summary">{{item.summaryText}}</view>
+        <view class="operation-log-actions">
+          <view class="muted operation-request">{{item.requestText}}</view>
+          <button class="button ghost raw-log-button" data-id="{{item.id}}" loading="{{loadingOperationLogId === item.id}}" disabled="{{loadingOperationLogId === item.id}}" bindtap="showOperationRawLog">
+            {{item.rawButtonText}}
+          </button>
+        </view>
+        <scroll-view class="operation-raw-log" scroll-y="true" wx:if="{{item.isExpanded}}">
+          <text>{{operationRawLogText}}</text>
+        </scroll-view>
+      </view>
+    </view>
+    <view class="muted sync-tip" wx:else>还没有操作日志。运行一次“拉取成绩”或发布成绩通知后这里会记录详细过程。</view>
+  </view>
+
+  <view class="glass card" wx:if="{{canQueryQuestionScores}}">
+    <view class="label">七天小题分查询</view>
+    <view class="question-grid">
+      <picker mode="selector" range="{{examOptions}}" value="{{examIndex}}" bindchange="onExamChange">
+        <view class="picker-field">{{questionScoreForm.examName || selectedExam || '请选择考试'}}</view>
+      </picker>
+      <picker mode="selector" range="{{questionSubjectOptions}}" value="{{questionSubjectIndex}}" bindchange="onQuestionSubjectChange">
+        <view class="picker-field">{{questionScoreForm.km || '语文'}}</view>
+      </picker>
+      <input class="input" value="{{questionScoreForm.studentName}}" data-field="studentName" placeholder="姓名，留空显示全部" placeholder-class="input-placeholder" bindinput="onQuestionScoreInput" />
+      <view class="detail-toggle" bindtap="toggleQuestionAdvanced">{{showQuestionAdvanced ? '收起高级参数' : '展开高级参数'}}</view>
+      <view class="question-advanced" wx:if="{{showQuestionAdvanced}}">
+        <view class="muted">高级参数</view>
+        <view class="sync-row">
+          <input class="input sync-input" type="number" value="{{questionScoreForm.pageIndex}}" data-field="pageIndex" placeholder="页码" placeholder-class="input-placeholder" bindinput="onQuestionScoreNumberInput" />
+          <input class="input sync-input" type="number" value="{{questionScoreForm.pageSize}}" data-field="pageSize" placeholder="每页" placeholder-class="input-placeholder" bindinput="onQuestionScoreNumberInput" />
+        </view>
+        <input class="input" value="{{questionScoreForm.examRuCode}}" data-field="examRuCode" placeholder="examRuCode，可留空" placeholder-class="input-placeholder" bindinput="onQuestionScoreInput" />
+        <input class="input" value="{{questionScoreForm.examGuid}}" data-field="examGuid" placeholder="examGuid，可留空自动查找" placeholder-class="input-placeholder" bindinput="onQuestionScoreInput" />
+        <input class="input" value="{{questionScoreForm.ruleGuid}}" data-field="ruleGuid" placeholder="ruleGuid，可留空自动查找" placeholder-class="input-placeholder" bindinput="onQuestionScoreInput" />
+        <input class="input" value="{{questionScoreForm.orgCodesText}}" data-field="orgCodesText" placeholder="OrgCodes，老师账号自动按本班" placeholder-class="input-placeholder" bindinput="onQuestionScoreInput" disabled="{{profile.role === 'TEACHER'}}" />
+        <input class="input" value="{{questionScoreForm.startTime}}" data-field="startTime" placeholder="开始日期" placeholder-class="input-placeholder" bindinput="onQuestionScoreInput" />
+        <input class="input" value="{{questionScoreForm.endTime}}" data-field="endTime" placeholder="结束日期" placeholder-class="input-placeholder" bindinput="onQuestionScoreInput" />
+      </view>
+    </view>
+    <view class="sync-row question-actions">
+      <button class="button sync-button" loading="{{queryingQuestionScores}}" disabled="{{queryingQuestionScores || queryingQuestionPapers || queryingWritingTrend}}" bindtap="queryQuestionScores">
+        {{queryingQuestionScores ? '查询中...' : '查询小题分'}}
+      </button>
+      <button class="button ghost sync-button" loading="{{queryingQuestionPapers}}" disabled="{{queryingQuestionScores || queryingQuestionPapers || queryingWritingTrend}}" bindtap="queryQuestionPaperImages">
+        {{queryingQuestionPapers ? '查询答题卡中...' : '查询答题卡'}}
+      </button>
+      <button class="button ghost sync-button" disabled="{{queryingQuestionScores || queryingQuestionPapers || queryingWritingTrend}}" bindtap="resetQuestionScoreForm">示例参数</button>
+    </view>
+    <view class="muted sync-tip">
+      老师账号会自动限制到本班；主任和管理员使用当前班级筛选，姓名可留空。
+    </view>
+    <view class="muted" wx:if="{{questionScoreResultText}}">{{questionScoreResultText}}</view>
+  </view>
+
+  <view class="glass card" wx:if="{{questionPaperPreview}}">
+    <view class="label">答题卡预览</view>
+    <view class="score-name">{{questionPaperPreview.studentName}}</view>
+    <view class="muted">本场考号 {{questionPaperPreview.studentCode}} / {{questionPaperPreview.km}}</view>
+    <view class="muted sync-tip">{{questionPaperPreview.message}}</view>
+    <view class="sync-row question-actions">
+      <button class="button sync-button" bindtap="previewQuestionPaperImages">预览答题卡</button>
+    </view>
+    <view class="question-paper-links">
+      <view class="detail-toggle" wx:for="{{questionPaperPreview.imageUrls}}" wx:key="*this">答题卡 {{index + 1}}</view>
+    </view>
+  </view>
+
+  <view class="glass card" wx:if="{{questionRateAnalysis}}">
+    <view class="label">小题得分率分析</view>
+    <view class="muted">{{questionRateAnalysis.message}}</view>
+    <view class="tags question-rate-tags">
+      <view class="pill">{{questionRateAnalysis.subject || questionScoreForm.km}}</view>
+      <view class="pill">{{questionRateAnalysis.targetColumnTitle || '全校'}}</view>
+      <view class="pill">{{questionRateAnalysis.questionCountText}} 题</view>
+    </view>
+    <view class="question-rate-list" wx:if="{{questionRateAnalysis.hasWeakQuestions}}">
+      <view class="question-rate-mini {{item.toneClass}}" wx:for="{{questionRateAnalysis.weakQuestions}}" wx:key="id">
+        <view class="score-top">
+          <view class="score-name">{{item.questionText}}</view>
+          <view class="rate-level">{{item.level}}</view>
+        </view>
+        <view class="rate-value">{{item.targetRateText}}</view>
+        <view class="muted">均分 {{item.targetAvgText}} / 全校 {{item.schoolRateText}}</view>
+        <view class="muted" wx:if="{{questionRateAnalysis.classMatched}}">较全校 {{item.gapText}}</view>
+        <view class="muted">{{item.analysis}}</view>
+      </view>
+    </view>
+    <view class="muted" wx:else>七天暂未返回可排序的得分率题目。</view>
+  </view>
+
+  <view class="glass card" wx:if="{{choiceDuplicateAnalysis}}">
+    <view class="choice-duplicate-head">
+      <view>
+        <view class="label">选择题对错查重</view>
+        <view class="muted">{{choiceDuplicateAnalysis.summary}}</view>
+      </view>
+      <view class="choice-duplicate-actions">
+        <view class="choice-risk-count">{{choiceDuplicateAnalysis.pairs.length}} 组</view>
+        <button
+          class="button ghost choice-export-button"
+          loading="{{exportingChoiceDuplicateTable}}"
+          disabled="{{exportingChoiceDuplicateTable || !choiceDuplicateAnalysis.pairs.length}}"
+          bindtap="exportChoiceDuplicateTable"
+        >
+          {{exportingChoiceDuplicateTable ? '生成中' : '导出风险表'}}
+        </button>
+      </view>
+    </view>
+    <view class="tags question-rate-tags">
+      <view class="pill">{{choiceDuplicateAnalysis.studentCount}} 人</view>
+      <view class="pill">{{choiceDuplicateAnalysis.questionCount}} 题</view>
+      <view class="pill">{{questionScoreForm.km}}</view>
+    </view>
+    <view wx:if="{{choiceDuplicateAnalysis.hasEnoughQuestions}}">
+      <view class="choice-risk-list" wx:if="{{choiceDuplicateAnalysis.pairs.length}}">
+        <view class="choice-risk-card {{item.toneClass}}" wx:for="{{choiceDuplicateAnalysis.pairs}}" wx:key="id">
+          <view class="choice-risk-top">
+            <view class="choice-risk-badge">{{item.riskLabel}}</view>
+            <view class="choice-risk-title">{{item.leftName}} / {{item.rightName}}</view>
+            <view class="choice-risk-score">{{item.similarityText}}</view>
+          </view>
+          <view class="choice-risk-meta">
+            <view>{{item.leftMeta}}</view>
+            <view>{{item.rightMeta}}</view>
+            <view>同对错 {{item.sameCount}}/{{item.comparableCount}} 题</view>
+            <view>同错/半对 {{item.sameNonRightCount}} 题</view>
+          </view>
+          <view class="choice-risk-questions">
+            <view class="choice-risk-section-title">相似小题</view>
+            <view class="choice-risk-chips">
+              <view class="choice-risk-chip match" wx:for="{{item.sameQuestionChips}}" wx:for-item="chip" wx:key="*this">{{chip}}</view>
+            </view>
+          </view>
+          <view class="choice-risk-questions muted-questions">
+            <view class="choice-risk-section-title">不同小题</view>
+            <view class="choice-risk-chips">
+              <view class="choice-risk-chip" wx:for="{{item.differentQuestionChips}}" wx:for-item="chip" wx:key="*this">{{chip}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="muted sync-tip" wx:else>本次未发现选择题对错高度相似组合。</view>
+    </view>
+    <view class="muted sync-tip" wx:else>选择/客观题数量不足，暂不生成风险判断。</view>
+  </view>
+
+  <view class="glass card" wx:if="{{activeWritingRankings.length}}">
+    <view class="writing-head">
+      <view>
+        <view class="label">作文与读后续写排行</view>
+        <view class="muted">按当前小题分明细识别写作题，展示本班写作得分排名。</view>
+      </view>
+      <picker class="writing-picker" mode="selector" range="{{writingCategoryOptions}}" value="{{writingCategoryIndex}}" bindchange="onWritingCategoryChange">
+        <view class="writing-picker-field">{{activeWritingCategory}}</view>
+      </picker>
+    </view>
+    <view class="writing-summary">
+      <view class="writing-summary-title">{{writingRankSummaryText}}</view>
+      <button class="button ghost writing-trend-main" loading="{{queryingWritingTrend}}" disabled="{{queryingQuestionScores || queryingQuestionPapers || queryingWritingTrend}}" bindtap="queryWritingTrend">
+        {{queryingWritingTrend ? '分析中...' : '按姓名看趋势'}}
+      </button>
+    </view>
+    <view class="writing-rank-list">
+      <view class="writing-rank-row" wx:for="{{activeWritingRankings}}" wx:key="id">
+        <view class="writing-rank-no">{{item.rankText}}</view>
+        <view class="writing-rank-main">
+          <view class="score-name">{{item.studentName}}</view>
+          <view class="muted">{{item.subtitle}}</view>
+        </view>
+        <view class="writing-rank-score">{{item.scoreText}}</view>
+        <button
+          class="button ghost writing-inline-button"
+          data-student-name="{{item.studentName}}"
+          data-student-code="{{item.studentCode}}"
+          loading="{{queryingWritingTrend}}"
+          disabled="{{queryingQuestionScores || queryingQuestionPapers || queryingWritingTrend}}"
+          bindtap="queryWritingTrend"
+        >
+          趋势
+        </button>
+      </view>
+    </view>
+    <view class="writing-trend-card" wx:if="{{writingTrendPoints.length}}">
+      <view class="score-name">{{writingTrendStudent}} {{activeWritingCategory}}趋势</view>
+      <view class="writing-trend-summary" wx:if="{{writingTrendSummaryText}}">{{writingTrendSummaryText}}</view>
+      <canvas type="2d" id="writingTrendCanvas" class="writing-trend-canvas"></canvas>
+      <view class="writing-trend-points">
+        <view class="writing-trend-point" wx:for="{{writingTrendPoints}}" wx:key="examName">
+          <view>{{item.examLabel}}</view>
+          <view>{{item.scoreText}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="muted sync-tip" wx:if="{{writingTrendErrorText}}">{{writingTrendErrorText}}</view>
+  </view>
+
+  <view class="glass card" wx:elif="{{showWritingEmptyHint}}">
+    <view class="label">作文与读后续写排行</view>
+    <view class="muted">当前返回的小题明细里暂未识别到作文或读后续写。</view>
+  </view>
+
+  <view class="glass card" wx:if="{{questionScoreRows.length && questionSortOptions.length}}">
+    <view class="label">单小题分名单排序</view>
+    <view class="question-sort-row">
+      <picker class="question-sort-picker" mode="selector" range="{{questionSortOptions}}" value="{{questionSortIndex}}" bindchange="onQuestionSortIndexChange">
+        <view class="picker-field">{{questionSortOptions[questionSortIndex]}}</view>
+      </picker>
+      <picker class="question-sort-picker" mode="selector" range="{{questionSortDirectionOptions}}" value="{{questionSortDirectionIndex}}" bindchange="onQuestionSortDirectionChange">
+        <view class="picker-field">{{questionSortDirectionOptions[questionSortDirectionIndex]}}</view>
+      </picker>
+    </view>
+    <view class="muted sync-tip">未返回该小题分数的学生会排在后面。</view>
+  </view>
+
+  <view class="glass card" wx:for="{{questionScoreRows}}" wx:key="id">
+    <view class="score-row">
+      <view class="score-top">
+        <view>
+          <view class="score-name">{{item.studentName}}</view>
+          <view class="muted">{{item.subtitle}}</view>
+        </view>
+        <view class="score-total">{{item.fullScore}}</view>
+      </view>
+      <view class="tags question-metrics">
+        <view class="pill">客观分 {{item.objectiveScore}}</view>
+        <view class="pill">主观分 {{item.subjectiveScore}}</view>
+      </view>
+      <view class="question-card-actions">
+        <button class="button ghost mini-inline-button" data-student-name="{{item.studentName}}" data-student-code="{{item.studentCode}}" loading="{{queryingQuestionPapers}}" disabled="{{queryingQuestionScores || queryingQuestionPapers || queryingWritingTrend}}" bindtap="queryQuestionPaperImages">
+          {{queryingQuestionPapers ? '查询答题卡中...' : '查看答题卡'}}
+        </button>
+      </view>
+      <view class="question-detail-list" wx:if="{{item.questions.length}}">
+        <view class="question-detail-mini" wx:for="{{item.questions}}" wx:for-item="question" wx:key="id">
+          <view class="question-no">{{question.no}}</view>
+          <view class="question-score">{{question.score}}/{{question.fullScore}}</view>
+          <view class="muted">{{question.type}}{{question.answer !== '-' ? (' / 答案 ' + question.answer) : ''}}</view>
+        </view>
+      </view>
+      <view class="muted" wx:else>七天接口没有返回可拆分的小题详情。</view>
+    </view>
+  </view>
+
+  <view class="glass card filter-card" wx:if="{{examOptions.length || classOptionLabels.length}}">
+    <view class="filter-head">
+      <view>
+        <view class="label">筛选成绩</view>
+        <view class="muted">{{selectedExam || '暂无考试'}} / {{selectedClassLabel || '当前班级'}} / {{selectedSubjectLabel}}</view>
+      </view>
+      <view class="filter-count" wx:if="{{totalScoreCount}}">{{totalScoreCount}} 人</view>
+    </view>
+    <view class="filter-grid">
+      <view class="filter-item" wx:if="{{profile.role === 'ADMIN' || profile.role === 'DIRECTOR'}}">
+        <view class="filter-label">班级</view>
+        <picker mode="selector" range="{{classOptionLabels}}" value="{{classIndex}}" bindchange="onClassChange">
+          <view class="picker-field compact">{{selectedClassLabel}}</view>
+        </picker>
+      </view>
+      <view class="filter-item" wx:if="{{examOptions.length}}">
+        <view class="filter-label">考试</view>
+        <picker mode="selector" range="{{examOptions}}" value="{{examIndex}}" bindchange="onExamChange">
+          <view class="picker-field compact">{{selectedExam || examOptions[examIndex]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item" wx:if="{{examOptions.length}}">
+        <view class="filter-label">科目</view>
+        <picker mode="selector" range="{{subjectOptions}}" value="{{subjectIndex}}" bindchange="onSubjectChange">
+          <view class="picker-field compact">{{selectedSubjectLabel}}</view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <view id="gradeNoticeCard" class="glass card notice-card" wx:if="{{canPublishGradeNotifications && examOptions.length}}">
+    <view class="notice-head">
+      <view>
+        <view class="label">发布成绩通知</view>
+        <view class="muted">{{selectedExam || '暂无考试'}} / {{selectedClassLabel || '当前班级'}} / {{selectedSubjectLabel}}</view>
+      </view>
+      <button
+        class="button ghost notice-button"
+        loading="{{noticePublishing}}"
+        disabled="{{publicationBusy || noticePublishing || exportingRankTable || loading || !selectedExam || !scores.length || !selectedPublicationPublished}}"
+        bindtap="publishGradeNotification"
+      >
+        {{noticePublishing ? '发布中' : '通知家长'}}
+      </button>
+    </view>
+    <view class="notice-grid">
+      <view class="filter-item">
+        <view class="filter-label">通知对象</view>
+        <picker mode="selector" range="{{noticeScopeOptions}}" value="{{noticeScopeIndex}}" bindchange="onNoticeScopeChange">
+          <view class="picker-field compact">{{noticeScopeOptions[noticeScopeIndex]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <view class="filter-label">备注</view>
+        <input
+          class="input notice-input"
+          value="{{noticeNote}}"
+          maxlength="120"
+          placeholder="例如：请关注本次薄弱科目"
+          placeholder-class="input-placeholder"
+          bindinput="onNoticeNoteInput"
+        />
+      </view>
+    </view>
+    <view class="result-line notice-result {{noticeResultTone}}">{{selectedPublicationPublished ? noticeResultText : '请先发布本场成绩，再发送成绩通知。'}}</view>
+  </view>
+
+  <view class="glass card notice-card publication-card" wx:if="{{canViewGradePublications && examOptions.length}}">
+    <view class="notice-head">
+      <view>
+        <view class="label">成绩可见发布</view>
+        <view class="muted">{{selectedExam || '暂无考试'}} / {{selectedPublicationPublished ? '已发布' : '未发布'}}</view>
+      </view>
+      <button
+        wx:if="{{canPublishGrades}}"
+        class="button ghost notice-button"
+        loading="{{publicationBusy}}"
+        disabled="{{publicationBusy || noticePublishing || exportingRankTable || loading || !selectedExam || !scores.length || !publicationItems.length}}"
+        bindtap="toggleGradePublication"
+      >
+        {{publicationBusy ? '处理中' : (selectedPublicationPublished ? '取消发布' : '发布成绩')}}
+      </button>
+    </view>
+    <view class="muted">只有管理员或获得管理员授权的账号可以发布。学生和家长仅能看到已发布成绩。</view>
+    <view class="result-line {{publicationResultTone}}">{{publicationMessage}}</view>
+  </view>
+
+  <view class="glass card" wx:if="{{examOptions.length}}">
+    <view class="export-head">
+      <view>
+        <view class="label">导出成绩排名表</view>
+        <view class="muted">A4 横向，带 7DG成绩分析中心 水印；固定包含姓名、本场考号、班级和考试。</view>
+      </view>
+    </view>
+    <view class="export-section">
+      <view class="export-section-title">导出元素</view>
+      <view class="export-toggle-grid metric">
+        <view
+          class="export-toggle {{item.checked ? 'is-active' : ''}}"
+          wx:for="{{exportMetricOptions}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="toggleExportMetric"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+    <view class="export-section">
+      <view class="export-section-head">
+        <view class="export-section-title">导出科目</view>
+        <view class="export-mini-actions">
+          <view bindtap="setAllExportSubjects" data-selected="1">全选</view>
+          <view bindtap="setAllExportSubjects" data-selected="0">清空</view>
+        </view>
+      </view>
+      <view class="export-toggle-grid">
+        <view
+          class="export-toggle {{item.checked ? 'is-active' : ''}}"
+          wx:for="{{exportSubjectOptions}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="toggleExportSubject"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+    <button
+      class="button export-button"
+      loading="{{exportingRankTable}}"
+      disabled="{{exportingRankTable || noticePublishing || loading || !selectedExam || !scores.length}}"
+      bindtap="exportRankTable"
+    >
+      {{exportingRankTable ? '生成中...' : '导出表格'}}
+    </button>
+    <view class="muted export-result">{{exportResultText}}</view>
+  </view>
+
+  <view id="subjectRankCard" class="glass card subject-rank-card" wx:if="{{subjectRankRows.length}}">
+    <view class="subject-rank-head">
+      <view>
+        <view class="label">{{selectedSubjectLabel}}排行榜</view>
+        <view class="muted">{{subjectRankSummaryText}}</view>
+      </view>
+      <button class="button ghost rank-collapse-button" bindtap="toggleSubjectRankPanel">
+        {{rankPanelExpanded ? '收起' : '展开'}}
+      </button>
+    </view>
+    <view class="rank-meta-row">
+      <view class="rank-range">{{subjectRankRangeText}}</view>
+      <view class="muted">每页 {{subjectRankPageSize}} 人</view>
+    </view>
+    <view wx:if="{{rankPanelExpanded}}">
+      <view class="subject-rank-locator">
+        <input
+          class="input subject-rank-input"
+          value="{{rankSearchQuery}}"
+          placeholder="输入姓名或本场考号定位"
+          placeholder-class="input-placeholder"
+          bindinput="onRankSearchInput"
+          confirm-type="search"
+          bindconfirm="jumpToSubjectRank"
+        />
+        <button class="button subject-rank-button" bindtap="jumpToSubjectRank">定位</button>
+      </view>
+      <view class="muted subject-rank-message">{{rankSearchMessage}}</view>
+      <view class="pagination-row" wx:if="{{subjectRankTotalPages > 1}}">
+        <button class="button ghost page-button" disabled="{{!subjectRankHasPrev}}" data-step="-1" bindtap="changeSubjectRankPage">上一页</button>
+        <view class="page-indicator">{{subjectRankPageText}}</view>
+        <button class="button ghost page-button" disabled="{{!subjectRankHasNext}}" data-step="1" bindtap="changeSubjectRankPage">下一页</button>
+      </view>
+      <view class="subject-rank-list">
+        <view
+          id="{{item.anchorId}}"
+          class="subject-rank-row {{item.focusClass}}"
+          wx:for="{{subjectRankVisibleRows}}"
+          wx:key="rowKey"
+        >
+          <view class="subject-rank-no">{{item.rankText}}</view>
+          <view class="subject-rank-main">
+            <view class="score-name">{{item.studentName}}</view>
+            <view class="muted">{{item.className}} / 本场考号 {{item.displayStudentCode}}</view>
+          </view>
+          <view class="subject-rank-score">
+            <view>{{item.subjectScoreDisplay}}</view>
+            <view>{{selectedSubjectLabel}}</view>
+          </view>
+          <button
+            class="button ghost subject-rank-inline-button"
+            data-student-name="{{item.studentName}}"
+            data-student-code="{{item.studentCode}}"
+            bindtap="jumpToSubjectRank"
+          >
+            定位
+          </button>
+        </view>
+      </view>
+      <view class="pagination-row bottom" wx:if="{{subjectRankTotalPages > 1}}">
+        <button class="button ghost page-button" disabled="{{!subjectRankHasPrev}}" data-step="-1" bindtap="changeSubjectRankPage">上一页</button>
+        <view class="page-indicator">{{subjectRankPageText}}</view>
+        <button class="button ghost page-button" disabled="{{!subjectRankHasNext}}" data-step="1" bindtap="changeSubjectRankPage">下一页</button>
+      </view>
+    </view>
+    <view class="rank-collapsed" wx:else>
+      <view class="muted">排行榜已收起，展开后可以分页浏览或直接定位学生。</view>
+    </view>
+  </view>
+
+  <view class="glass card" wx:elif="{{!loading && selectedExam && !loadErrorText}}">
+    <view class="label">{{selectedSubjectLabel}}排行榜</view>
+    <view class="muted">{{selectedSubjectLabel}}暂无可排名成绩。</view>
+  </view>
+
+  <view class="glass card" wx:if="{{!loading && totalScoreCount}}">
+    <view class="label">按姓名或本场考号搜索</view>
+    <input class="input" value="{{searchQuery}}" placeholder="输入姓名或考号" placeholder-class="input-placeholder" bindinput="onSearchInput" />
+    <button class="button ghost search-clear" bindtap="clearSearch" disabled="{{!searchQuery}}">清空搜索</button>
+  </view>
+
+  <view class="glass card" wx:if="{{loading}}">
+    <view class="muted">成绩加载中...</view>
+  </view>
+
+  <view class="glass card operation-error" wx:if="{{!loading && loadErrorText}}">
+    <view class="result-line failed">{{loadErrorText}}</view>
+    <button class="button ghost mini-retry-button" loading="{{loading}}" disabled="{{loading}}" bindtap="retryLoadScores">
+      {{loading ? '重试中' : '重试加载'}}
+    </button>
+  </view>
+
+  <view id="scoreListSummary" class="glass card" wx:if="{{!loading}}">
+    <view class="list-summary">
+      <view class="muted">{{searchSummaryText}}</view>
+      <view class="rank-range" wx:if="{{scoreRows.length}}">{{scoreListRangeText}}</view>
+    </view>
+    <view class="pagination-row compact-pages" wx:if="{{scoreListTotalPages > 1}}">
+      <button class="button ghost page-button" disabled="{{!scoreListHasPrev}}" data-step="-1" bindtap="changeScoreListPage">上一页</button>
+      <view class="page-indicator">{{scoreListPageText}}</view>
+      <button class="button ghost page-button" disabled="{{!scoreListHasNext}}" data-step="1" bindtap="changeScoreListPage">下一页</button>
+    </view>
+  </view>
+
+  <view class="glass card" wx:for="{{visibleScoreRows}}" wx:key="rowKey">
+    <view class="score-row">
+      <view class="score-top">
+        <view>
+          <view class="score-name">{{item.studentName}}</view>
+          <view class="muted">{{selectedExam}} / {{item.className}}</view>
+        </view>
+        <view class="score-total">{{item.subjectValueDisplay}}</view>
+      </view>
+      <view class="muted">{{selectedSubjectLabel}} {{item.subjectValueDisplay}} / 总分 {{item.totalDisplay}}</view>
+      <view class="muted">本场考号 {{item.displayStudentCode}}</view>
+      <view class="muted">班级排名 {{item.classRankDisplay}} / 年级排名 {{item.gradeRankDisplay}}</view>
+      <view class="muted" wx:if="{{item.hasMergedCodes}}">
+        已合并本场考号 {{item.mergedCodesDisplay}}
+      </view>
+      <view class="detail-toggle" data-key="{{item.rowKey}}" bindtap="toggleDetail">
+        {{item.expanded ? '收起成绩明细' : '查看单科分数与排名'}}
+      </view>
+
+      <view class="detail-list" wx:if="{{item.expanded}}">
+        <view class="detail-item">
+          <view class="detail-head">
+            <view class="score-name">{{item.studentName}}</view>
+            <view class="score-total">{{item.totalDisplay}}</view>
+          </view>
+          <view class="muted">本场考号 {{item.displayStudentCode}}</view>
+          <view class="muted">班级排名 {{item.classRankDisplay}} / 年级排名 {{item.gradeRankDisplay}}</view>
+          <view class="tags">
+            <view class="pill">总分 {{item.totalDisplay}}</view>
+            <view class="pill">语文 {{item.chineseDisplay}}</view>
+            <view class="pill">数学 {{item.mathDisplay}}</view>
+            <view class="pill">英语 {{item.englishDisplay}}</view>
+            <view class="pill">物理 {{item.physicsDisplay}}</view>
+            <view class="pill">化学 {{item.chemistryDisplay}}</view>
+            <view class="pill">生物 {{item.biologyDisplay}}</view>
+            <view class="pill">历史 {{item.historyDisplay}}</view>
+            <view class="pill">政治 {{item.politicsDisplay}}</view>
+            <view class="pill">地理 {{item.geographyDisplay}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  </block>
+</view>

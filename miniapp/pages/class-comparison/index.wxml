@@ -1,0 +1,22 @@
+<view class="page analysis-page">
+  <view class="analysis-filters">
+    <picker range="{{exams}}" range-key="examName" value="{{examIndex}}" bindchange="onExam" disabled="{{loading}}"><view class="analysis-picker">{{exams[examIndex].examName || '选择考试'}} ▾</view></picker>
+    <picker range="{{subjects}}" range-key="label" value="{{subjectIndex}}" bindchange="onSubject"><view class="analysis-picker">{{subjects[subjectIndex].label}} ▾</view></picker>
+  </view>
+  <view class="analysis-error" wx:if="{{error}}">{{error}}<button class="button ghost" bindtap="load" disabled="{{loading}}">重试</button></view>
+  <view class="analysis-empty" wx:if="{{loading}}">正在统计班级成绩…</view>
+  <block wx:if="{{!loading && !error && exams.length}}">
+    <view class="class-toggle" bindtap="toggleClasses">对比班级 · 已选 {{selectedCount}} / {{classes.length}} <text>{{expanded ? '收起' : '展开'}}</text></view>
+    <view wx:if="{{expanded}}"><view class="picker-actions"><button class="button ghost" bindtap="selectAll">全选</button><button class="button ghost" bindtap="clearAll">清空</button></view><checkbox-group bindchange="onClasses" class="analysis-checkboxes"><label wx:for="{{classes}}" wx:key="classCode"><checkbox value="{{item.classCode}}" checked="{{item.checked}}" color="#238677" />{{item.className}}</label></checkbox-group></view>
+    <view class="analysis-metrics"><view><text>所选有效人数</text><text class="metric-value">{{count}}</text></view><view><text>全场平均分</text><text class="metric-value">{{average}}</text></view><view><text>全场最高分</text><text class="metric-value">{{highest}}</text></view></view>
+    <view class="analysis-heading">{{subjects[subjectIndex].label}}班级对比</view><view class="muted">按所选班级均分排名 · 缺考不计入，零分计入</view>
+    <view class="analysis-empty" wx:if="{{!allRows.length}}">请选择要对比的班级</view>
+    <view class="comparison-item" wx:for="{{rows}}" wx:key="classCode">
+      <view class="comparison-title"><text>{{item.rank}} · {{item.className}}</text><text>{{item.average}} 分</text></view>
+      <view class="comparison-track"><view class="comparison-fill" style="width: {{item.width}}%; background: {{item.color}}" /></view>
+      <view class="comparison-details"><text>有效 {{item.count}} 人</text><text>最高 {{item.highest}}</text><text>最低 {{item.lowest}}</text><text class="{{item.tone}}">与全场均分差 {{item.diff}}</text></view>
+    </view>
+    <view class="analysis-pagination" wx:if="{{pages > 1}}"><button class="button ghost" disabled="{{page === 1}}" bindtap="previous">上一页</button><text>{{page}} / {{pages}}</text><button class="button ghost" disabled="{{page === pages}}" bindtap="next">下一页</button></view>
+  </block>
+  <view class="analysis-empty" wx:if="{{!loading && !error && !exams.length}}">还没有已导入成绩的考试</view>
+</view>

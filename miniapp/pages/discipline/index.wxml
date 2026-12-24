@@ -1,0 +1,87 @@
+<view class="page">
+  <view class="glass card">
+    <view class="title">违纪记录</view>
+    <view class="muted">当前角色：{{profile.role}} {{selectedClassLabel ? ('/ ' + selectedClassLabel) : ''}}</view>
+    <view class="tags">
+      <view class="pill" wx:if="{{profile.classCode}}">{{profile.classCode}}</view>
+      <view class="pill">{{records.length}} 条记录</view>
+      <view class="pill">{{rankings.length}} 人排名</view>
+    </view>
+    <view class="status-row" wx:if="{{messageText}}">
+      <view class="status-message {{messageTone}}">{{messageText}}</view>
+      <button class="mini-button ghost status-retry" wx:if="{{messageTone === 'failed'}}" loading="{{loading || bootstrapping}}" disabled="{{loading || bootstrapping}}" bindtap="loadBootstrap">重试</button>
+    </view>
+  </view>
+
+  <view class="glass card" wx:if="{{canManage}}">
+    <view class="label">{{editingRecordId ? '编辑违纪' : '新增违纪'}}</view>
+    <picker wx:if="{{canSwitchClass}}" mode="selector" range="{{classLabels}}" value="{{classIndex}}" bindchange="onClassChange">
+      <view class="picker-field">{{selectedClassLabel || '全部班级'}}</view>
+    </picker>
+    <picker mode="selector" range="{{studentLabels}}" value="{{studentIndex}}" bindchange="onStudentChange">
+      <view class="picker-field">{{selectedStudentLabel || '选择违纪人'}}</view>
+    </picker>
+    <picker mode="selector" range="{{levelLabels}}" value="{{levelIndex}}" bindchange="onLevelChange">
+      <view class="picker-field">{{levelLabels[levelIndex]}}</view>
+    </picker>
+    <input class="input" type="digit" value="{{deductScore}}" placeholder="扣除分数" placeholder-class="input-placeholder" bindinput="onDeductScoreInput" />
+    <view class="form-time-grid">
+      <picker mode="date" value="{{occurredDate}}" bindchange="onOccurredDateChange">
+        <view class="picker-field compact">发生日期：{{occurredDate}}</view>
+      </picker>
+      <picker mode="time" value="{{occurredTime}}" bindchange="onOccurredTimeChange">
+        <view class="picker-field compact">发生时间：{{occurredTime}}</view>
+      </picker>
+    </view>
+    <textarea class="textarea" value="{{content}}" placeholder="具体违纪内容" placeholder-class="input-placeholder" bindinput="onContentInput" />
+    <button class="button" loading="{{saving}}" disabled="{{saving}}" bindtap="submitRecord">{{saving ? '保存中...' : (editingRecordId ? '保存修改' : '新增违纪记录')}}</button>
+    <button class="button ghost" wx:if="{{editingRecordId}}" bindtap="cancelEdit">取消编辑</button>
+  </view>
+
+  <view class="glass card" wx:if="{{notifications.length}}">
+    <view class="label">最近通知</view>
+    <view class="notice-row" wx:for="{{notifications}}" wx:key="id">
+      <view class="score-name">{{item.title}}</view>
+      <view class="muted">{{item.message}}</view>
+      <view class="muted">{{item.createdAtText}}</view>
+    </view>
+  </view>
+
+  <view class="glass card">
+    <view class="label">违纪扣分排名</view>
+    <view wx:if="{{rankings.length}}">
+      <view class="rank-row" wx:for="{{rankings}}" wx:key="studentId">
+        <view class="score-top">
+          <view>
+            <view class="score-name">{{index + 1}}. {{item.studentName}}</view>
+            <view class="muted">{{item.className}} / {{item.recordCount}} 次</view>
+          </view>
+          <view class="rank-score">{{item.totalDeductScoreText}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="muted" wx:else>当前还没有违纪扣分。</view>
+  </view>
+
+  <view class="glass card">
+    <view class="label">违纪明细</view>
+    <view wx:if="{{records.length}}">
+      <view class="score-row" wx:for="{{records}}" wx:key="id">
+        <view class="score-top">
+          <view>
+            <view class="score-name">{{item.studentName}}</view>
+            <view class="muted">{{item.className}} / {{item.levelText}}</view>
+          </view>
+          <view class="score-total">-{{item.deductScoreText}}</view>
+        </view>
+        <view class="muted">{{item.content}}</view>
+        <view class="muted">{{item.recordedByName}} / {{item.occurredAtText}}</view>
+        <view class="record-actions" wx:if="{{canManage}}">
+          <button class="mini-button ghost" data-id="{{item.id}}" bindtap="editRecord">编辑</button>
+          <button class="mini-button danger" data-id="{{item.id}}" bindtap="deleteRecord">删除</button>
+        </view>
+      </view>
+    </view>
+    <view class="muted" wx:else>{{loading ? '加载中...' : '暂无违纪记录'}}</view>
+  </view>
+</view>

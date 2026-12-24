@@ -1,0 +1,15 @@
+.analysis-page { color: #16221f; padding-top: 32rpx; }
+.analysis-filters { display: grid; gap: 20rpx; margin-bottom: 28rpx; }
+.analysis-picker, .analysis-input { padding: 24rpx; border: 1rpx solid #ccd7d2; border-radius: 10rpx; background: #fff; font-size: 28rpx; overflow-wrap: anywhere; }
+.analysis-heading { font-size: 32rpx; font-weight: 600; margin: 30rpx 0 16rpx; }
+.analysis-metrics { display: flex; flex-wrap: wrap; gap: 24rpx; padding: 30rpx 0; border-bottom: 1rpx solid #dfe6e3; }
+.analysis-metrics view { flex: 1 1 28%; min-width: 0; }
+.analysis-metrics text { display: block; font-size: 22rpx; color: #66736f; }
+.analysis-metrics .metric-value { display: block; font-size: 32rpx; font-weight: 600; color: #16221f; margin-top: 12rpx; overflow-wrap: anywhere; }
+.analysis-empty { text-align: center; color: #66736f; padding: 60rpx 20rpx; }
+.analysis-error { color: #b54747; padding: 24rpx 0; }
+.analysis-error button { margin-top: 20rpx; }
+.analysis-pagination { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin: 32rpx 0; }
+.analysis-pagination button { margin: 0; font-size: 25rpx; }
+.positive { color: #18705c; }
+.negative { color: #b54747; }

@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS operation_logs (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    operator_user_id BIGINT NULL,
+    operator_username VARCHAR(64) NULL,
+    operator_display_name VARCHAR(64) NULL,
+    feature VARCHAR(64) NOT NULL,
+    action VARCHAR(128) NOT NULL,
+    status VARCHAR(32) NOT NULL,
+    request_summary TEXT NULL,
+    result_summary TEXT NULL,
+    raw_log MEDIUMTEXT NULL,
+    error_message TEXT NULL,
+    duration_ms BIGINT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_operation_logs_created_at (created_at),
+    INDEX idx_operation_logs_operator_created_at (operator_user_id, created_at),
+    INDEX idx_operation_logs_feature_created_at (feature, created_at),
+    INDEX idx_operation_logs_status_created_at (status, created_at)
+);

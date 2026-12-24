@@ -1,0 +1,185 @@
+/* The human theme is intentionally a small, token-based layer. New themes can
+   follow the same pattern without changing page components. */
+.shell.theme-human {
+  --ui-bg: #f4f0e7;
+  --ui-surface: #fffdf8;
+  --ui-surface-muted: #f8f4eb;
+  --ui-sidebar: #29483d;
+  --ui-sidebar-raised: #3b6252;
+  --ui-text: #2e2b27;
+  --ui-muted: #756e64;
+  --ui-border: #e2d9c9;
+  --ui-border-strong: #cfc2ae;
+  --ui-primary: #356b58;
+  --ui-primary-strong: #285343;
+  --ui-primary-soft: #e5efe8;
+  --ui-amber: #a5673f;
+  --ui-amber-soft: #f6e9dc;
+  --ui-danger: #a94f49;
+  --ui-danger-soft: #f8e8e5;
+  --ui-shadow: 0 12px 30px rgba(72, 57, 37, 0.08);
+  --ui-radius: 12px;
+  --bg-top: #f4f0e7;
+  --bg-bottom: #eee6d8;
+  --text: #2e2b27;
+  --muted: #756e64;
+  --accent: #6e9b83;
+  --accent-strong: #356b58;
+  --accent-warm: #a5673f;
+  --ui-accent: #a5673f;
+  background: var(--ui-bg);
+}
+
+.shell.theme-human,
+.shell.theme-human button,
+.shell.theme-human input,
+.shell.theme-human select,
+.shell.theme-human textarea {
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.shell.theme-human h1,
+.shell.theme-human h2,
+.shell.theme-human h3,
+.shell.theme-human .brand,
+.shell.theme-human .section-head h2,
+.shell.theme-human .dashboard-welcome h2,
+.shell.theme-human .login-brand-copy h1,
+.shell.theme-human .login-access-head h2 {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+  letter-spacing: 0;
+}
+
+.shell.theme-human .sidebar {
+  background: var(--ui-sidebar);
+  box-shadow: 8px 0 24px rgba(50, 38, 25, 0.1);
+}
+
+.shell.theme-human .brand-mark {
+  color: #29483d;
+  background: #e9bd78;
+}
+
+.shell.theme-human .nav-link.active {
+  background: var(--ui-sidebar-raised);
+  box-shadow: inset 3px 0 0 #e9bd78;
+}
+
+.shell.theme-human .account-avatar {
+  background: #e9bd78;
+  color: #4d351e;
+}
+
+.shell.theme-human .app-topbar {
+  background: rgba(244, 240, 231, 0.94);
+}
+
+.shell.theme-human .theme-copy-classic {
+  display: none;
+}
+
+.shell.theme-human .theme-copy-human {
+  display: inline;
+}
+
+.shell.theme-human .section,
+.shell.theme-human .dashboard-welcome,
+.shell.theme-human .metric-strip,
+.shell.theme-human .score-detail-dialog {
+  box-shadow: 0 12px 30px rgba(72, 57, 37, 0.07);
+}
+
+.shell.theme-human .departure-ticker {
+  border: 1px solid #ead7b8;
+  background: #fbf2e2;
+  color: #5b4632;
+}
+
+.shell.theme-human .departure-ticker .ticker-label {
+  color: #8a5435;
+  background: #f1dfc4;
+}
+
+.shell.theme-human .departure-board {
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: 0 12px 30px rgba(72, 57, 37, 0.07);
+}
+
+.shell.theme-human .board-header {
+  color: var(--ui-muted);
+}
+
+.shell.theme-human .board-header strong {
+  color: var(--ui-amber);
+}
+
+.shell.theme-human .board-row,
+.shell.theme-human .signal-row {
+  border-color: var(--ui-border);
+  background: var(--ui-surface-muted);
+  box-shadow: none;
+}
+
+.shell.theme-human .board-row .board-code,
+.shell.theme-human .signal-code {
+  color: var(--ui-amber);
+}
+
+.shell.theme-human .board-row small,
+.shell.theme-human .signal-row small {
+  color: var(--ui-muted);
+}
+
+.shell.theme-human .board-human-status,
+.shell.theme-human .signal-row strong {
+  color: var(--ui-text);
+  font-weight: 750;
+}
+
+.shell.theme-human .dashboard-context,
+.shell.theme-human .section-head .eyebrow {
+  color: var(--ui-amber);
+}
+
+.shell.theme-human .dashboard-welcome > p,
+.shell.theme-human .section-head p {
+  line-height: 1.75;
+}
+
+.shell.theme-human .metric-strip .metric-item:nth-child(3) .metric-icon {
+  color: var(--ui-amber);
+  background: var(--ui-amber-soft);
+}
+
+.shell.theme-human th {
+  background: #f7f2e8;
+}
+
+.shell.theme-human tbody tr:hover td {
+  background: #fbf7ef;
+}
+
+.shell.theme-human .login-brand-panel {
+  background: var(--ui-sidebar);
+}
+
+.shell.theme-human .login-access-panel {
+  background: var(--ui-surface);
+}
+
+.shell.theme-human .ai-summary-card,
+.shell.theme-human .ai-evidence-section,
+.shell.theme-human .ai-markdown-section,
+.shell.theme-human .ai-subject-card,
+.shell.theme-human .ai-question-card,
+.shell.theme-human .ai-answer-sheet {
+  border-radius: var(--ui-radius);
+}
+
+@media (max-width: 780px) {
+  .shell.theme-human .sidebar {
+    box-shadow: 0 8px 20px rgba(50, 38, 25, 0.14);
+  }
+}

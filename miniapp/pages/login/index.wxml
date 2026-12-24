@@ -1,0 +1,49 @@
+<view class="page login-page">
+  <view class="login-brand">
+    <view class="login-brand-row">
+      <view class="login-mark"><image wx:if="{{siteContent.logoUrl}}" class="site-logo" src="{{siteContent.logoUrl}}" mode="aspectFit" binderror="onLogoError" /><text wx:else>7</text></view>
+      <view>
+        <view class="login-brand-name">{{siteContent.brandNameEn}}</view>
+        <view class="login-brand-subtitle">{{siteContent.brandNameZh}}成绩分析中心</view>
+      </view>
+    </view>
+    <view class="login-title">{{siteContent.miniappTitle}}</view>
+    <view class="login-description">{{siteContent.miniappDescription}}</view>
+    <view class="login-board">
+      <view><text>WECHAT</text><text class="board-value">READY</text><text>微信身份入口</text></view>
+      <view><text>GRADE</text><text class="board-value">ONLINE</text><text>成绩与通知</text></view>
+    </view>
+  </view>
+
+  <view class="glass card quick-login-card">
+    <view class="login-section-title">微信快捷登录</view>
+    <view class="muted login-section-note">使用当前微信绑定的手机号或已有绑定账号进入系统。</view>
+    <button
+      class="button login-main-button"
+      open-type="getPhoneNumber"
+      loading="{{wechatLoading}}"
+      disabled="{{loading || wechatLoading}}"
+      bindgetphonenumber="onWechatPhoneLogin"
+    >
+      {{wechatLoading ? '处理中...' : '手机号一键登录'}}
+    </button>
+    <button class="button ghost login-secondary-button" loading="{{wechatLoading}}" disabled="{{loading || wechatLoading}}" bindtap="onWechatLogin">
+      {{wechatLoading ? '处理中...' : '使用已绑定微信登录'}}
+    </button>
+  </view>
+
+  <view class="glass card account-login-card">
+    <view class="login-section-title">账号密码登录</view>
+    <view class="label">用户名</view>
+    <input class="input" value="{{username}}" bindinput="onUsernameChange" placeholder="请输入用户名" placeholder-class="input-placeholder" />
+
+    <view class="label">密码</view>
+    <input class="input" password value="{{password}}" bindinput="onPasswordChange" placeholder="请输入密码" placeholder-class="input-placeholder" />
+
+    <view wx:if="{{error}}" class="login-error">{{error}}</view>
+    <button class="button ghost account-login-button" loading="{{loading}}" disabled="{{loading || wechatLoading}}" bindtap="submit">
+      {{loading ? '登录中...' : '使用账号登录'}}
+    </button>
+  </view>
+  <button class="button ghost" bindtap="copySourceUrl">复制源码地址 · AGPL-3.0</button>
+</view>

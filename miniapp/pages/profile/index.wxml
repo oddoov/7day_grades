@@ -1,0 +1,39 @@
+<view class="page profile-page">
+  <view class="profile-brand">
+    <view class="profile-mark"><image wx:if="{{siteContent.logoUrl}}" class="site-logo" src="{{siteContent.logoUrl}}" mode="aspectFit" binderror="onLogoError" /><text wx:else>7</text></view>
+    <view>
+      <view class="profile-brand-name">{{siteContent.brandNameEn}}</view>
+      <view class="profile-brand-subtitle">{{siteContent.brandNameZh}}成绩分析中心</view>
+    </view>
+  </view>
+
+  <view class="glass card profile-card" wx:if="{{profile}}">
+    <view class="profile-identity">
+      <view class="profile-avatar">{{profileInitial}}</view>
+      <view class="profile-identity-copy">
+        <view class="profile-name">{{profile.displayName}}</view>
+        <view class="muted">{{profile.role}} · {{profile.username}}</view>
+      </view>
+    </view>
+    <view class="profile-details">
+      <view wx:if="{{profile.className}}"><text>班级</text><text class="detail-value">{{profile.className}} ({{profile.classCode}})</text></view>
+      <view wx:if="{{profile.studentCode}}"><text>学生学号</text><text class="detail-value">{{profile.studentCode}}</text></view>
+      <view><text>当前状态</text><text class="detail-value profile-online">已登录</text></view>
+    </view>
+  </view>
+
+  <view class="glass card profile-actions" wx:if="{{profile}}">
+    <view class="login-section-title">快捷入口</view>
+    <button class="button ghost" wx:if="{{profile.role === 'ADMIN'}}" bindtap="goUserPermissions">用户功能权限</button>
+    <button class="button ghost" wx:if="{{profile.role === 'ADMIN'}}" bindtap="goSiteAssets">Logo 与成绩单水印</button>
+    <button class="button ghost" wx:if="{{canUseGroupAnalysis}}" bindtap="goComparison">班级对比</button>
+    <button class="button ghost" wx:if="{{canViewGrades}}" bindtap="goProgress">个人进退步分析</button>
+    <button class="button ghost" wx:if="{{canUseGroupAnalysis}}" bindtap="goGroups">小组分析</button>
+    <button class="button ghost" wx:if="{{canPublishGradeNotifications}}" bindtap="goGradeNotice">通知家长成绩</button>
+    <button class="button ghost" wx:if="{{canViewDiscipline}}" bindtap="goDiscipline">违纪记录</button>
+    <button class="button logout-button" loading="{{loggingOut}}" disabled="{{loggingOut}}" bindtap="logout">
+      {{loggingOut ? '正在退出...' : '退出登录'}}
+    </button>
+  </view>
+  <button class="button ghost" bindtap="copySourceUrl">复制源码地址 · AGPL-3.0</button>
+</view>

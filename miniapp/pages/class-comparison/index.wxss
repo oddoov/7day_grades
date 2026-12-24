@@ -1,0 +1,13 @@
+@import "../../app.wxss";
+@import "../../styles/grade-analysis.wxss";
+.class-toggle { padding: 28rpx 0; border-bottom: 1rpx solid #dfe6e3; font-weight: 600; }
+.class-toggle text { float: right; font-weight: 400; color: #66736f; }
+.analysis-checkboxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22rpx; padding: 24rpx 0; max-height: 480rpx; overflow: auto; }
+.analysis-checkboxes label { font-size: 25rpx; display: flex; align-items: center; min-width: 0; }
+.picker-actions { display: flex; gap: 20rpx; padding-top: 20rpx; }
+.picker-actions button { flex: 1; }
+.comparison-item { padding: 28rpx 0; border-bottom: 1rpx solid #dfe6e3; }
+.comparison-title { display: flex; justify-content: space-between; gap: 20rpx; font-size: 28rpx; font-weight: 600; }
+.comparison-track { height: 18rpx; background: #edf2ef; margin: 18rpx 0; }
+.comparison-fill { height: 100%; }
+.comparison-details { display: flex; flex-wrap: wrap; gap: 12rpx 22rpx; font-size: 23rpx; color: #66736f; }

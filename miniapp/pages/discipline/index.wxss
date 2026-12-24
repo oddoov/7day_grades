@@ -1,0 +1,105 @@
+@import "../../app.wxss";
+
+.picker-field {
+  padding: 24rpx;
+  border-radius: 12rpx;
+  background: rgba(255, 255, 255, 0.82);
+  color: #16221f;
+  margin-bottom: 20rpx;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.picker-field.compact {
+  padding: 18rpx 20rpx;
+  font-size: 25rpx;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 8rpx;
+}
+
+.status-message {
+  flex: 1;
+  min-width: 0;
+  padding: 14rpx 16rpx;
+  border-radius: 18rpx;
+  color: #1d4ed8;
+  background: rgba(219, 234, 254, 0.72);
+  font-size: 24rpx;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.status-message.success {
+  color: #166534;
+  background: rgba(220, 252, 231, 0.78);
+}
+
+.status-message.warning {
+  color: #854d0e;
+  background: rgba(254, 249, 195, 0.78);
+}
+
+.status-message.failed {
+  color: #991b1b;
+  background: rgba(254, 226, 226, 0.82);
+}
+
+.status-retry {
+  flex-shrink: 0;
+  min-width: 116rpx;
+}
+
+.form-time-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.rank-row,
+.notice-row {
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid rgba(91, 123, 155, 0.14);
+}
+
+.rank-row:last-child,
+.notice-row:last-child {
+  border-bottom: 0;
+}
+
+.rank-score {
+  color: #0f766e;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.record-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.mini-button {
+  margin: 0;
+  min-width: 132rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  line-height: 2.2;
+  background: #0f766e;
+  color: #fff;
+}
+
+.mini-button.ghost {
+  background: rgba(255, 255, 255, 0.78);
+  color: #253b35;
+  border: 1rpx solid rgba(103, 137, 171, 0.2);
+}
+
+.mini-button.danger {
+  background: rgba(255, 236, 236, 0.92);
+  color: #c0392b;
+}
